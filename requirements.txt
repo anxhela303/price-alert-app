@@ -1,0 +1,5 @@
+yfinance>=0.2.40
+requests>=2.28
+pandas>=1.5
+matplotlib>=3.6
+plyer>=2.1  # optional: system notifications
