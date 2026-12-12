@@ -1,14 +1,3 @@
-"""
-Price Alert App
-===============
-A desktop app that tracks stock and crypto prices, shows live charts,
-tracks a portfolio, and pops up alerts when your conditions are met.
-
-Install:   pip install -r requirements.txt
-Run:       python app.py           (live prices from Yahoo Finance + CoinGecko)
-           python app.py --demo    (simulated prices, no internet needed)
-"""
-
 import argparse
 import csv
 import queue
@@ -26,11 +15,11 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import core
 
-try:                                # optional: real system notifications
+try:                                
     from plyer import notification
 except Exception:
     notification = None
-try:                                # Windows only: proper beeps
+try:                               
     import winsound
 except ImportError:
     winsound = None
@@ -47,10 +36,10 @@ class App(tk.Tk):
         self.minsize(950, 650)
 
         self.quotes, self.histories, self.usd_eur = {}, {}, 0.92
-        self.chart_cache = {}           # (symbol, type, currency) -> DataFrame
-        self.selected = None            # (symbol, type) shown in the chart
-        self.queue = queue.Queue()      # results from background threads
-        self.lock = threading.Lock()    # one data request at a time
+        self.chart_cache = {}         
+        self.selected = None            
+        self.queue = queue.Queue()      
+        self.lock = threading.Lock()    
         self.fetching = self.pending = False
         self.after_id = None
         self.popup_count = 0
@@ -288,7 +277,7 @@ class App(tk.Tk):
             now = core.fmt_reading(a["kind"], a.get("reading"), q.currency if q else cur)
             fired = a.get("fired")
             rows.append((f"a{i}", (a["symbol"], a["type"], core.alert_text(a), now,
-                                   "🔔 Triggered" if fired else "Watching"),
+                                   "Triggered" if fired else "Watching"),
                          ("fired",) if fired else ()))
         self._sync(self.alert_tree, rows)
 
@@ -368,7 +357,7 @@ class App(tk.Tk):
             self.after_cancel(self.after_id)
             self.after_id = None
         if self.fetching:
-            self.pending = True        # run again as soon as this one finishes
+            self.pending = True      
             return
         self.fetching = True
         self.status.config(text="Updating…")
@@ -413,7 +402,7 @@ class App(tk.Tk):
         self.after(150, self._poll)
 
     def _on_quotes(self, cur, quotes, hists, fx, errors):
-        if cur != self.d["settings"]["currency"]:   # currency changed meanwhile
+        if cur != self.d["settings"]["currency"]:  
             self._finish_fetch("Updating…")
             return
         self.quotes, self.histories, self.usd_eur = quotes, hists, fx
@@ -458,7 +447,7 @@ class App(tk.Tk):
         self._popup(message, direction)
 
     def _beep(self, direction):
-        if winsound:   # high beep for up, low beep for down
+        if winsound:   
             freq = 1200 if direction == "up" else 500
             threading.Thread(target=winsound.Beep, args=(freq, 350), daemon=True).start()
         else:
@@ -478,7 +467,7 @@ class App(tk.Tk):
                  justify="center").pack(padx=24, pady=8)
         ttk.Button(win, text="OK", command=win.destroy).pack(pady=(0, 14))
 
-        win.update_idletasks()   # stack pop-ups in the top-right corner
+        win.update_idletasks()   
         x = win.winfo_screenwidth() - win.winfo_width() - 40
         y = 60 + 40 * (self.popup_count % 8)
         win.geometry(f"+{x}+{y}")
@@ -663,7 +652,7 @@ def main():
 
     if args.demo:
         source, store = core.DemoSource(), core.Store("demo_data")
-        if store.is_new:                       # fast updates for demos
+        if store.is_new:                      
             store.data["settings"]["interval"] = 5
             store.save()
     else:
