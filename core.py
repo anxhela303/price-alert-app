@@ -92,11 +92,11 @@ class LiveSource:
     """Real prices: Yahoo Finance for stocks, CoinGecko for crypto."""
 
     def __init__(self):
-        import yfinance  # imported here so --demo works without it installed
+        import yfinance  
         self.yf = yfinance
-        self._hist_cache = {}      # key -> (time fetched, DataFrame)
-        self._stock_currency = {}  # e.g. AAPL -> USD, VOD.L -> GBp
-        self._fx = (0.0, 0.92)     # (time fetched, USD->EUR rate)
+        self._hist_cache = {}      
+        self._stock_currency = {}  
+        self._fx = (0.0, 0.92)    
 
     def usd_to_eur(self):
         if time.time() - self._fx[0] > 600:
@@ -104,7 +104,7 @@ class LiveSource:
                 eurusd = float(self.yf.Ticker("EURUSD=X").fast_info["last_price"])
                 self._fx = (time.time(), 1 / eurusd)
             except Exception:
-                pass  # keep the last known rate
+                pass  
         return self._fx[1]
 
     def quotes(self, items, currency):
@@ -196,7 +196,7 @@ class DemoSource:
 
     def __init__(self, seed=None):
         self.rng = random.Random(seed)
-        self.state = {}  # symbol -> dict(price, open, high, low, prev, volume)
+        self.state = {}  
 
     def usd_to_eur(self):
         return 0.92
@@ -220,7 +220,7 @@ class DemoSource:
             s["price"] *= 1 + self.rng.gauss(0, self._vol(kind))
             s["high"] = max(s["high"], s["price"])
             s["low"] = min(s["low"], s["price"])
-            # normal volume, with an occasional spike so volume alerts can fire
+            
             spike = 3.0 if self.rng.random() < 0.05 else 1.0
             s["today_volume"] = s["volume"] * self.rng.uniform(0.7, 1.3) * spike
             p = s["price"]
@@ -231,9 +231,9 @@ class DemoSource:
 
     def history(self, sym, kind, currency, days=180):
         s = self._get(sym, kind)
-        rng = random.Random(sym)  # same shape every time for a given symbol
+        rng = random.Random(sym) 
         closes = [s["price"]]
-        for _ in range(days - 1):  # walk backwards from today's price
+        for _ in range(days - 1):  
             closes.append(closes[-1] / (1 + rng.gauss(0.0005, self._vol(kind) * 2.5)))
         closes.reverse()
         vols = ([s["volume"] * rng.uniform(0.7, 1.3) for _ in range(days - 1)]
@@ -251,8 +251,8 @@ def rsi(closes, period=14):
     gain = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean()
     rs = gain / loss.replace(0, float("nan"))
-    out = (100 - 100 / (1 + rs)).fillna(100)   # no losses at all -> 100
-    return out.mask((gain == 0) & (loss == 0), 50.0)  # flat price -> neutral
+    out = (100 - 100 / (1 + rs)).fillna(100) 
+    return out.mask((gain == 0) & (loss == 0), 50.0)  
 
 
 def volume_ratio(volumes, window=20):
@@ -362,7 +362,7 @@ def draw_chart(fig, sym, df, alerts, quote, usd_eur, currency):
     fig.clear()
     ax, ax_rsi = fig.subplots(2, 1, sharex=True, gridspec_kw={"height_ratios": [3, 1]})
     closes = df["close"].copy()
-    if quote is not None:            # replace today's close with the live price
+    if quote is not None:            
         closes.iloc[-1] = quote.price
     cur = quote.currency if quote else currency
 
@@ -386,7 +386,7 @@ def draw_chart(fig, sym, df, alerts, quote, usd_eur, currency):
     ax.grid(alpha=0.25)
 
     r = rsi(list(closes))
-    r.iloc[:14] = float("nan")          # first 14 days are just warm-up
+    r.iloc[:14] = float("nan")         
     ax_rsi.plot(closes.index, r.values, color="#0f766e", lw=1.2)
     ax_rsi.axhline(70, color="#dc2626", ls=":", lw=1)
     ax_rsi.axhline(30, color="#16a34a", ls=":", lw=1)
@@ -451,7 +451,7 @@ class Store:
         if self.path.exists():
             with open(self.path, encoding="utf-8") as f:
                 self.data = json.load(f)
-            for k, v in DEFAULT_DATA.items():   # fill anything missing
+            for k, v in DEFAULT_DATA.items():   
                 self.data.setdefault(k, json.loads(json.dumps(v)))
         else:
             self.data = json.loads(json.dumps(DEFAULT_DATA))
